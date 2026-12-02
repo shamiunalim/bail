@@ -1308,8 +1308,37 @@ if (mediaType) {
 		for (const [name,res] of Object.entries({image:content.image,video:content.video,audio:content.audio})) if(res) html=html.split(`{{${name}}}`).join(await richResource(res,baseDir))
 		const sections=[{view_model:{__typename:'GenAISingleLayoutViewModel',primitive:{__typename:'FOAHtmlPrimitiveDemoDONOTUSE',trusted_sources:[],payload:html}}}]
 		const contextInfo=options.quoted ? {forwardingScore:1,isForwarded:true,forwardedAiBotMessageInfo:{botJid:'0@bot'},forwardOrigin:4,...richQuotedContext(options.quoted)} : {forwardingScore:1,isForwarded:true,forwardedAiBotMessageInfo:{botJid:'0@bot'},forwardOrigin:4}
-		const msg={messageContextInfo:{deviceListMetadata:{},deviceListMetadataVersion:2,botMetadata:{messageDisclaimerText:options.messageDisclaimerText || 'MAXIEL AI & CLOUD',richResponseSourcesMetadata:{sources:[]}}},botForwardedMessage:{message:{richResponseMessage:{messageType:1,submessages:[],unifiedResponse:{data:Buffer.from(JSON.stringify({response_id:randomUUID(),sections})).toString('base64')},contextInfo}}}}
-		return relayMessage(jid,msg as proto.IMessage,{})
+const msg = {
+  messageContextInfo: {
+    deviceListMetadata: {},
+    deviceListMetadataVersion: 2,
+    botMetadata: {
+      messageDisclaimerText: options.messageDisclaimerText || 'MAXIEL AI & CLOUD',
+      richResponseSourcesMetadata: {
+        sources: []
+      }
+    }
+  },
+  botForwardedMessage: {
+    message: {
+      richResponseMessage: {
+        messageType: 1,
+        submessages: [],
+        unifiedResponse: {
+          data: Buffer.from(
+            JSON.stringify({
+              response_id: randomUUID(),
+              sections
+            })
+          )
+        },
+        contextInfo
+      }
+    }
+  }
+}
+
+return relayMessage(jid, msg as proto.IMessage, {})
 	}
 
 	return {
